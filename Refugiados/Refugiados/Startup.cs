@@ -28,6 +28,7 @@ namespace Refugiados
             services.AddControllersWithViews();
             services.AddDbContext<BancoDeDados>(options =>
                 options.UseSqlServer(BancoDeDados.ResolverConnectionString()));
+            services.AddHealthChecks();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -43,7 +44,11 @@ namespace Refugiados
                 // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
                 app.UseHsts();
             }
-            app.UseHttpsRedirection();
+            // No container só existe HTTP na 8080; o TLS fica no ingress.
+            if (Configuration.GetValue("Https:RedirectEnabled", true))
+            {
+                app.UseHttpsRedirection();
+            }
             app.UseStaticFiles();
 
             app.UseRouting();
@@ -52,6 +57,9 @@ namespace Refugiados
 
             app.UseEndpoints(endpoints =>
             {
+                // Usado pelo HEALTHCHECK do Docker e pelas probes do Kubernetes.
+                endpoints.MapHealthChecks("/health");
+
                 endpoints.MapControllerRoute(
                     name: "default",
                     pattern: "{controller=Home}/{action=Index}/{id?}");
