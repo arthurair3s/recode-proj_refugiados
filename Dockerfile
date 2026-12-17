@@ -35,12 +35,12 @@ RUN dotnet new console -o . --no-restore \
     && dotnet publish -c Release -o /hc/publish
 
 # ---------- runtime ----------
-FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:8.0-alpine AS runtime
 WORKDIR /app
 
 # usuário não-root
-RUN groupadd --system --gid 1001 refugiados \
-    && useradd --system --uid 1001 --gid refugiados --no-create-home refugiados
+RUN addgroup --system --gid 1001 refugiados \
+    && adduser --system --uid 1001 --ingroup refugiados --no-create-home refugiados
 
 COPY --from=build --chown=refugiados:refugiados /app/publish .
 COPY --from=healthcheck --chown=refugiados:refugiados /hc/publish /healthcheck
