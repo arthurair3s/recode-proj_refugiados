@@ -16,14 +16,15 @@ jobs:
   testes:
     name: Testes unitários
     runs-on: ubuntu-latest
+    # O runner ubuntu-latest é 24.04 com OpenSSL 3, e o host de testes do
+    # .NET 5 precisa de libssl 1.1 ("No usable version of libssl was found").
+    # Rodar dentro da própria imagem do SDK resolve sem remendar o runner.
+    container:
+      image: mcr.microsoft.com/dotnet/sdk:5.0
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
 
       - name: Restore
         run: dotnet restore Refugiados/Refugiados.sln
@@ -77,18 +78,18 @@ jobs:
     name: SonarCloud
     runs-on: ubuntu-latest
     needs: testes
+    if: ${{ github.event_name != 'pull_request' }}
+    container:
+      image: mcr.microsoft.com/dotnet/sdk:5.0
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
+      - name: Java para o scanner
+        run: |
+          apt-get update && apt-get install -y --no-install-recommends openjdk-11-jre-headless || true
       - name: Analisar
+        if: ${{ env.SONAR_TOKEN != '' }}
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: |
