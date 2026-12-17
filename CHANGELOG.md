@@ -3,6 +3,23 @@
 Formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 versionamento [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.2.0]
+
+### Alterado
+- Runtime de **.NET 5 para .NET 8**, e base da imagem para `alpine`.
+  O Trivy apontava 53 vulnerabilidades (10 CRITICAL) na base `aspnet:5.0`,
+  que está EOL. Depois do upgrade: **7 HIGH e nenhuma CRITICAL**, todas em
+  pacotes do sistema da imagem base. A imagem caiu de 333 MB para 190 MB.
+- Política do gate do Trivy: CRITICAL bloqueia, HIGH é reportado.
+
+### Corrigido
+- `Refugiados.sln` registrava o projeto de testes em
+  `SolutionConfigurationPlatforms`, quebrando o restore com `MSB5008`.
+- Job do Semgrep sem `security-events: write`, impedindo o envio do SARIF.
+- Versões inexistentes das actions de Trivy e OWASP ZAP.
+- Casos de e-mail inválido nos testes partiam de premissa errada sobre o
+  `EmailAddressAttribute`, que é mais permissivo do que se supunha.
+
 ## [1.1.0]
 
 ### Adicionado
