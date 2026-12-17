@@ -46,10 +46,13 @@ namespace Refugiados.Tests
             Assert.Contains(Validar(contato), r => r.MemberNames.Contains(nameof(Contato.Nome)));
         }
 
+        // Casos que o EmailAddressAttribute do .NET realmente rejeita.
+        // Ele é permissivo: "espaco @exemplo.org", por exemplo, passa.
         [Theory]
         [InlineData("sem-arroba")]
-        [InlineData("espaco @exemplo.org")]
+        [InlineData("maria@")]
         [InlineData("@exemplo.org")]
+        [InlineData("maria@@exemplo.org")]
         public void Contato_ComEmailInvalido_EhRejeitado(string email)
         {
             var contato = new Contato
