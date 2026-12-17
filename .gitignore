@@ -1,0 +1,53 @@
+## Build e saída
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+*.log
+
+## Visual Studio / Rider / VS Code
+.vs/
+.vscode/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.dtbcache.json
+slnx.sqlite
+
+## Banco local
+*.mdf
+*.ldf
+*.ndf
+*.db
+*.sqlite
+*.sqlite3
+
+## Credenciais e segredos
+appsettings.*.local.json
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+secrets.json
+
+## Pacotes e dependências
+packages/
+*.nupkg
+node_modules/
+
+## Arquivos temporários
+*.zip
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+## Terraform / infra (parte 2)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
