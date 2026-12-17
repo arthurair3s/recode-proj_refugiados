@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---------- build ----------
-FROM mcr.microsoft.com/dotnet/sdk:5.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 WORKDIR /src
 
 COPY Refugiados/Refugiados/Refugiados.csproj Refugiados/Refugiados/
@@ -12,10 +12,9 @@ RUN dotnet publish Refugiados/Refugiados/Refugiados.csproj \
     -c Release -o /app/publish --no-restore
 
 # ---------- healthcheck ----------
-# A imagem aspnet:5.0 é Debian 10 (buster), que saiu dos mirrors do apt.
-# Em vez de remendar as sources, o healthcheck vira um binário próprio:
-# nada é instalado no runtime e a imagem fica menor.
-FROM mcr.microsoft.com/dotnet/sdk:5.0 AS healthcheck
+# O healthcheck é um binário próprio: nada é instalado no runtime,
+# a imagem fica menor e não depende de curl na imagem base.
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS healthcheck
 WORKDIR /hc
 RUN dotnet new console -o . --no-restore \
     && printf '%s\n' \
@@ -36,12 +35,12 @@ RUN dotnet new console -o . --no-restore \
     && dotnet publish -c Release -o /hc/publish
 
 # ---------- runtime ----------
-FROM mcr.microsoft.com/dotnet/aspnet:5.0 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:8.0-alpine AS runtime
 WORKDIR /app
 
 # usuário não-root
-RUN groupadd --system --gid 1001 refugiados \
-    && useradd --system --uid 1001 --gid refugiados --no-create-home refugiados
+RUN addgroup --system --gid 1001 refugiados \
+    && adduser --system --uid 1001 --ingroup refugiados --no-create-home refugiados
 
 COPY --from=build --chown=refugiados:refugiados /app/publish .
 COPY --from=healthcheck --chown=refugiados:refugiados /hc/publish /healthcheck
