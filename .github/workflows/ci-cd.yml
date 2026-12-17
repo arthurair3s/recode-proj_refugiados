@@ -126,7 +126,7 @@ jobs:
           tags: refugiados:scan
 
       - name: SAST · Trivy (imagem)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: refugiados:scan
           format: table
@@ -187,7 +187,7 @@ jobs:
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
         run: docker compose up -d --wait
       - name: ZAP baseline
-        uses: zaproxy/action-baseline@v0.12.0
+        uses: zaproxy/action-baseline@v0.15.0
         with:
           target: 'http://localhost:8080'
           cmd_options: '-a -I'
